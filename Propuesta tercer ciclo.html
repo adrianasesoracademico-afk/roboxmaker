@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STEAM System - Currículo Digital</title>
+    <!-- Tailwind CSS para los estilos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons para JavaScript nativo -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .fade-in { animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-[#f8fafc] font-sans text-slate-900 pb-20">
+
+    <!-- Navegación Superior -->
+    <nav class="bg-slate-950 text-white sticky top-0 z-50 shadow-2xl">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between h-auto md:h-16 py-4 md:py-0 gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-blue-600 p-1.5 rounded-xl shadow-lg">
+                    <i data-lucide="rocket" class="w-6 h-6 text-white"></i>
+                </div>
+                <span class="font-black text-xl tracking-tighter uppercase italic">STEAM<span class="text-blue-500">SYSTEM</span></span>
+            </div>
+            <div class="flex items-center gap-2 bg-white/5 p-1 rounded-2xl backdrop-blur-md" id="nav-buttons">
+                <button onclick="setTab('curriculum')" id="tab-curriculum" class="flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-bold transition-all bg-white text-slate-950 shadow-md scale-105">
+                    <i data-lucide="globe" class="w-4 h-4"></i> Explorador
+                </button>
+                <button onclick="setTab('modelo')" id="tab-modelo" class="flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white hover:bg-white/10">
+                    <i data-lucide="target" class="w-4 h-4"></i> Pedagogía
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenedor Principal -->
+    <main id="app-content" class="max-w-7xl mx-auto p-4 md:p-8 fade-in">
+        <!-- El contenido se inyectará aquí vía JavaScript -->
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-slate-200 py-4 z-40">
+        <div class="max-w-7xl mx-auto px-4 flex justify-between items-center text-[10px] font-black text-slate-400 uppercase tracking-widest">
+            <div class="flex items-center gap-6">
+                <span class="text-slate-900">Ecosistema STEAM Modular</span>
+                <span class="hidden md:inline">Módulos Activos: 108</span>
+            </div>
+            <div class="flex items-center gap-2 cursor-pointer hover:text-blue-600 transition-colors">
+                <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Exportar Planificación
+            </div>
+        </div>
+    </footer>
+
+    <!-- Lógica de la aplicación en JavaScript Puro -->
+    <script>
+        // ESTADO DE LA APLICACIÓN
+        let state = {
+            activeTab: 'curriculum',
+            activeGrado: '7°',
+            searchTerm: '',
+            selectedPilar: 'Todos'
+        };
+
+        // BASE DE DATOS COMPLETA (108 MICROAPRENDIZAJES)
+        const DATA = [
+          // --- SÉPTIMO GRADO ---
+          { id: 1, grado: "7°", pilar: "Pensamiento Computacional", tema: "¿Qué es un algoritmo?", herramienta: "Google Dibujos", descripcion: "Identificación de algoritmos mediante ejemplos cotidianos y creación de diagramas de pasos." },
+          { id: 2, grado: "7°", pilar: "Pensamiento Computacional", tema: "Algoritmos en la vida diaria", herramienta: "Google Dibujos", descripcion: "Construcción de diagramas para procesos como recetas o higiene personal." },
+          { id: 3, grado: "7°", pilar: "Pensamiento Computacional", tema: "Secuencias lógicas", herramienta: "Google Dibujos", descripcion: "Análisis del orden de instrucciones y corrección de algoritmos erróneos." },
+          { id: 4, grado: "7°", pilar: "Pensamiento Computacional", tema: "Algoritmos cotidianos", herramienta: "Google Dibujos", descripcion: "Diseño de algoritmos para actividades diarias con diagramas simples." },
+          { id: 5, grado: "7°", pilar: "Pensamiento Computacional", tema: "Representación de algoritmos", herramienta: "Google Dibujos", descripcion: "Uso de listas estructuradas y diagramas visuales para representar lógica." },
+          { id: 6, grado: "7°", pilar: "Pensamiento Computacional", tema: "Proyecto de algoritmos", herramienta: "Google Dibujos", descripcion: "Creación y presentación de un algoritmo completo para una tarea real." },
+          { id: 7, grado: "7°", pilar: "Programación", tema: "Introducción a Scratch", herramienta: "Scratch", descripcion: "Exploración de interfaz y creación del primer programa con bloques básicos." },
+          { id: 8, grado: "7°", pilar: "Programación", tema: "Sprites y escenarios", herramienta: "Scratch", descripcion: "Configuración de personajes y escenarios para historias interactivas." },
+          { id: 9, grado: "7°", pilar: "Programación", tema: "Movimiento y eventos", herramienta: "Scratch", descripcion: "Programación de movimientos simples mediante eventos de teclado." },
+          { id: 10, grado: "7°", pilar: "Programación", tema: "Variables", herramienta: "Scratch", descripcion: "Uso de variables para almacenar información dentro de los programas." },
+          { id: 11, grado: "7°", pilar: "Programación", tema: "Condicionales", herramienta: "Scratch", descripcion: "Uso de bloques de decisión para controlar el flujo del programa." },
+          { id: 12, grado: "7°", pilar: "Programación", tema: "Bucles", herramienta: "Scratch", descripcion: "Implementación de repeticiones para optimizar el código." },
+          { id: 13, grado: "7°", pilar: "Programación", tema: "Sensores", herramienta: "Scratch", descripcion: "Interacción con el entorno mediante sensores de color y distancia." },
+          { id: 14, grado: "7°", pilar: "Programación", tema: "Sonidos y efectos", herramienta: "Scratch", descripcion: "Añaden componentes auditivos a sus proyectos interactivos." },
+          { id: 15, grado: "7°", pilar: "Programación", tema: "Proyecto interactivo", herramienta: "Scratch", descripcion: "Desarrollo de un videojuego o historia animada interactiva." },
+          { id: 16, grado: "7°", pilar: "Herramientas de Productividad", tema: "Introducción a Google Sheets", herramienta: "Google Sheets", descripcion: "Interfaz de hojas de cálculo y organización de datos en celdas." },
+          { id: 17, grado: "7°", pilar: "Herramientas de Productividad", tema: "Ingreso de datos", herramienta: "Google Sheets", descripcion: "Organización de información en filas y columnas de forma eficiente." },
+          { id: 18, grado: "7°", pilar: "Herramientas de Productividad", tema: "Formato de celdas", herramienta: "Google Sheets", descripcion: "Personalización visual de tablas y tipos de datos." },
+          { id: 19, grado: "7°", pilar: "Herramientas de Productividad", tema: "Fórmulas básicas", herramienta: "Google Sheets", descripcion: "Operaciones matemáticas elementales automatizadas." },
+          { id: 20, grado: "7°", pilar: "Herramientas de Productividad", tema: "Funciones avanzadas", herramienta: "Google Sheets", descripcion: "Uso de promedios, máximos y mínimos para análisis de datos." },
+          { id: 21, grado: "7°", pilar: "Herramientas de Productividad", tema: "Gráficos", herramienta: "Google Sheets", descripcion: "Representación visual de datos mediante barras y sectores." },
+          { id: 22, grado: "7°", pilar: "Herramientas de Productividad", tema: "Tablas dinámicas", herramienta: "Google Sheets", descripcion: "Resumen y análisis de grandes volúmenes de información." },
+          { id: 23, grado: "7°", pilar: "Herramientas de Productividad", tema: "Colaboración en la nube", herramienta: "Google Workspace", descripcion: "Trabajo simultáneo en documentos compartidos y control de cambios." },
+          { id: 24, grado: "7°", pilar: "Herramientas de Productividad", tema: "Proyecto investigación", herramienta: "Google Workspace", descripcion: "Presentación de resultados de investigación en equipo colaborativo." },
+          { id: 25, grado: "7°", pilar: "Herramientas de Productividad", tema: "Diseño editorial", herramienta: "Microsoft Word", descripcion: "Análisis de la estructura de revistas digitales y maquetación." },
+          { id: 26, grado: "7°", pilar: "Herramientas de Productividad", tema: "Maquetación", herramienta: "Microsoft Word", descripcion: "Diseño de portadas utilizando herramientas de formato avanzado." },
+          { id: 27, grado: "7°", pilar: "Herramientas de Productividad", tema: "Diseño gráfico básico", herramienta: "Microsoft Word", descripcion: "Aplicación de estilos, tipografías e imágenes para impacto visual." },
+          { id: 28, grado: "7°", pilar: "Herramientas de Productividad", tema: "Proyecto portada de revista", herramienta: "Microsoft Word", descripcion: "Diseño final de portada con estándares editoriales." },
+          { id: 29, grado: "7°", pilar: "Ciudadanía Digital", tema: "Introducción a redes", herramienta: "Cisco Packet Tracer", descripcion: "Conceptos básicos de redes informáticas y su importancia global." },
+          { id: 30, grado: "7°", pilar: "Ciudadanía Digital", tema: "Tipos de redes", herramienta: "Cisco Packet Tracer", descripcion: "Identificación de PAN, LAN y sus usos específicos." },
+          { id: 31, grado: "7°", pilar: "Ciudadanía Digital", tema: "Topologías de red", herramienta: "Cisco Packet Tracer", descripcion: "Diseño de redes en bus, estrella y configuraciones básicas." },
+          { id: 32, grado: "7°", pilar: "Ciudadanía Digital", tema: "Proyecto red LAN", herramienta: "Cisco Packet Tracer", descripcion: "Construcción de una red LAN funcional con topologías mixtas." },
+          { id: 33, grado: "7°", pilar: "Ciudadanía Digital", tema: "Redes sociales", herramienta: "Miro", descripcion: "Análisis del impacto sociológico y técnico de las redes." },
+          { id: 34, grado: "7°", pilar: "Ciudadanía Digital", tema: "Seguridad digital", herramienta: "Google Dibujos", descripcion: "Identificación de riesgos comunes y prevención de ciberamenazas." },
+          { id: 35, grado: "7°", pilar: "Ciudadanía Digital", tema: "Buenas prácticas", herramienta: "Miro", descripcion: "Recomendaciones para el uso seguro de identidades digitales." },
+          { id: 36, grado: "7°", pilar: "Ciudadanía Digital", tema: "Proyecto ciudadanía digital", herramienta: "Miro", descripcion: "Mapa conceptual integral sobre responsabilidad y ética digital." },
+
+          // --- OCTAVO GRADO ---
+          { id: 1, grado: "8°", pilar: "Pensamiento Computacional", tema: "Repaso de algoritmos", herramienta: "PSeInt", descripcion: "Revisión de lógica secuencial y estructuras de algoritmos básicos." },
+          { id: 2, grado: "8°", pilar: "Pensamiento Computacional", tema: "Variables en algoritmos", herramienta: "PSeInt", descripcion: "Declaración y manipulación de tipos de datos en pseudocódigo." },
+          { id: 3, grado: "8°", pilar: "Pensamiento Computacional", tema: "Operaciones matemáticas", herramienta: "PSeInt", descripcion: "Cálculos lógicos y aritméticos complejos en entornos controlados." },
+          { id: 4, grado: "8°", pilar: "Pensamiento Computacional", tema: "Algoritmos de cálculo", herramienta: "PSeInt", descripcion: "Diseño de algoritmos para resolución de problemas financieros." },
+          { id: 5, grado: "8°", pilar: "Pensamiento Computacional", tema: "Condicionales", herramienta: "PSeInt", descripcion: "Estructuras de decisión Si-Entonces para flujos lógicos complejos." },
+          { id: 6, grado: "8°", pilar: "Pensamiento Computacional", tema: "Proyecto algoritmo financiero", herramienta: "PSeInt", descripcion: "Creación de un presupuesto automatizado con validación de datos." },
+          { id: 7, grado: "8°", pilar: "Pensamiento Computacional", tema: "Introducción a simulaciones", herramienta: "Tinkercad", descripcion: "Exploración de entornos de simulación electrónica y componentes." },
+          { id: 8, grado: "8°", pilar: "Pensamiento Computacional", tema: "Componentes electrónicos", herramienta: "Tinkercad", descripcion: "Identificación de LEDs, resistencias, sensores y actuadores básicos." },
+          { id: 9, grado: "8°", pilar: "Pensamiento Computacional", tema: "Circuitos básicos", herramienta: "Tinkercad", descripcion: "Ensamblaje virtual de circuitos simples y medición de energía." },
+          { id: 10, grado: "8°", pilar: "Pensamiento Computacional", tema: "Control de luces", herramienta: "Tinkercad", descripcion: "Programación de lógica para el encendido de dispositivos externos." },
+          { id: 11, grado: "8°", pilar: "Pensamiento Computacional", tema: "Ciclos de control", herramienta: "Tinkercad", descripcion: "Uso de bucles para automatizar secuencias electrónicas." },
+          { id: 12, grado: "8°", pilar: "Pensamiento Computacional", tema: "Proyecto semáforo", herramienta: "Tinkercad", descripcion: "Diseño de sistema de control de tráfico con lógica programada y tiempos." },
+          { id: 13, grado: "8°", pilar: "Creatividad y Diseño Digital", tema: "Introducción a Canva", herramienta: "Canva", descripcion: "Principios de composición visual y diseño gráfico moderno." },
+          { id: 14, grado: "8°", pilar: "Creatividad y Diseño Digital", tema: "Diseño de posters", herramienta: "Canva", descripcion: "Jerarquía visual y balance en piezas gráficas de comunicación." },
+          { id: 15, grado: "8°", pilar: "Creatividad y Diseño Digital", tema: "Uso de plantillas", herramienta: "Canva", descripcion: "Personalización estratégica de recursos gráficos preexistentes." },
+          { id: 16, grado: "8°", pilar: "Creatividad y Diseño Digital", tema: "Tipografía y color", herramienta: "Canva", descripcion: "Psicología del color y legibilidad tipográfica en el diseño." },
+          { id: 17, grado: "8°", pilar: "Creatividad y Diseño Digital", tema: "Elementos gráficos", herramienta: "Canva", descripcion: "Integración de vectores, iconos y fotografías con estilo." },
+          { id: 18, grado: "8°", pilar: "Creatividad y Diseño Digital", tema: "Proyecto poster informativo", herramienta: "Canva", descripcion: "Creación de una pieza publicitaria para impacto social." },
+          { id: 19, grado: "8°", pilar: "Creatividad y Diseño Digital", tema: "Introducción a Genially", herramienta: "Genially", descripcion: "Plataforma de creación de experiencias interactivas y gamificación." },
+          { id: 20, grado: "8°", pilar: "Creatividad y Diseño Digital", tema: "Recursos interactivos", herramienta: "Genially", descripcion: "Configuración de capas, ventanas y navegación no lineal." },
+          { id: 21, grado: "8°", pilar: "Creatividad y Diseño Digital", tema: "Infografías dinámicas", herramienta: "Genially", descripcion: "Visualización de datos con animaciones que captan la atención." },
+          { id: 22, grado: "8°", pilar: "Creatividad y Diseño Digital", tema: "Navegación", herramienta: "Genially", descripcion: "Diseño de menús y flujos de usuario en contenidos digitales." },
+          { id: 23, grado: "8°", pilar: "Creatividad y Diseño Digital", tema: "Interactividad", herramienta: "Genially", descripcion: "Añaden animaciones e interacciones avanzadas a sus diseños." },
+          { id: 24, grado: "8°", pilar: "Creatividad y Diseño Digital", tema: "Proyecto cartel interactivo", herramienta: "Genially", descripcion: "Desarrollo de contenido dinámico con capas de interactividad." },
+          { id: 25, grado: "8°", pilar: "Herramientas de Productividad", tema: "Introducción a Excel", herramienta: "Excel", descripcion: "Interfaz profesional de hojas de cálculo y gestión de libros." },
+          { id: 26, grado: "8°", pilar: "Herramientas de Productividad", tema: "Datos y tablas", herramienta: "Excel", descripcion: "Limpieza de datos y estructuración de tablas inteligentes." },
+          { id: 27, grado: "8°", pilar: "Herramientas de Productividad", tema: "Fórmulas básicas", herramienta: "Excel", descripcion: "Cálculos condicionales y referencias absolutas/relativas." },
+          { id: 28, grado: "8°", pilar: "Herramientas de Productividad", tema: "Control de gastos", herramienta: "Excel", descripcion: "Automatización de registros financieros mediante fórmulas lógicas." },
+          { id: 29, grado: "8°", pilar: "Herramientas de Productividad", tema: "Gráficos", herramienta: "Excel", descripcion: "Análisis de tendencias mediante visualizaciones de datos." },
+          { id: 30, grado: "8°", pilar: "Herramientas de Productividad", tema: "Proyecto control financiero", herramienta: "Excel", descripcion: "Sistema completo de gestión presupuestaria con dashboard." },
+          { id: 31, grado: "8°", pilar: "Ciudadanía Digital", tema: "Introducción a VPN", herramienta: "Miro", descripcion: "Seguridad en conexiones públicas y túneles de encriptación." },
+          { id: 32, grado: "8°", pilar: "Ciudadanía Digital", tema: "Ciberseguridad básica", herramienta: "Miro", descripcion: "Análisis de malware, ransomware y defensa proactiva." },
+          { id: 33, grado: "8°", pilar: "Ciudadanía Digital", tema: "Protección de datos", herramienta: "Miro", descripcion: "Políticas de privacidad y gestión de claves de seguridad." },
+          { id: 34, grado: "8°", pilar: "Ciudadanía Digital", tema: "Redes WAN", herramienta: "Cisco Packet Tracer", descripcion: "Conceptos de Wide Area Network y conexión entre ciudades." },
+          { id: 35, grado: "8°", pilar: "Ciudadanía Digital", tema: "Diseño de redes", herramienta: "Cisco Packet Tracer", descripcion: "Simulación de infraestructuras complejas con ruteadores." },
+          { id: 36, grado: "8°", pilar: "Ciudadanía Digital", tema: "Proyecto red WAN", herramienta: "Cisco Packet Tracer", descripcion: "Arquitectura final de una red de larga distancia interconectada." },
+
+          // --- NOVENO GRADO ---
+          { id: 1, grado: "9°", pilar: "Pensamiento Computacional", tema: "Introducción al desarrollo web", herramienta: "Visual Studio", descripcion: "Fundamentos de la arquitectura web y funcionamiento de internet." },
+          { id: 2, grado: "9°", pilar: "Pensamiento Computacional", tema: "Estructura de una página web", herramienta: "Visual Studio", descripcion: "Uso de etiquetas HTML5 para dar semántica al contenido." },
+          { id: 3, grado: "9°", pilar: "Pensamiento Computacional", tema: "Texto y formato web", herramienta: "Visual Studio", descripcion: "Gestión de encabezados, listas y jerarquías textuales en la web." },
+          { id: 4, grado: "9°", pilar: "Pensamiento Computacional", tema: "Enlaces e imágenes", herramienta: "Visual Studio", descripcion: "Integración de recursos multimedia y navegación hipertextual." },
+          { id: 5, grado: "9°", pilar: "Pensamiento Computacional", tema: "Organización de contenido", herramienta: "Visual Studio", descripcion: "Maquetación básica y flujo de información en pantalla." },
+          { id: 6, grado: "9°", pilar: "Pensamiento Computacional", tema: "Proyecto herramienta web", herramienta: "Visual Studio", descripcion: "Creación de una aplicación web para organización de tareas." },
+          { id: 7, grado: "9°", pilar: "Pensamiento Computacional", tema: "Sistemas de votación digital", herramienta: "Visual Studio", descripcion: "Lógica y bases de datos para recolección de preferencias." },
+          { id: 8, grado: "9°", pilar: "Pensamiento Computacional", tema: "Registro de datos", herramienta: "Visual Studio", descripcion: "Configuración de entradas de usuario y validación de formularios." },
+          { id: 9, grado: "9°", pilar: "Pensamiento Computacional", tema: "Procesamiento de resultados", herramienta: "Visual Studio", descripcion: "Lógica de servidor/cliente para el conteo de votos." },
+          { id: 10, grado: "9°", pilar: "Pensamiento Computacional", tema: "Visualización de datos", herramienta: "Visual Studio", descripcion: "Representación de ganadores mediante tablas e interfaces dinámicas." },
+          { id: 11, grado: "9°", pilar: "Pensamiento Computacional", tema: "Mejora del sistema", herramienta: "Visual Studio", descripcion: "Optimización de UX y seguridad en el proceso de votación." },
+          { id: 12, grado: "9°", pilar: "Pensamiento Computacional", tema: "Proyecto votación", herramienta: "Visual Studio", descripcion: "Sistema funcional de recolección y procesamiento de votos." },
+          { id: 13, grado: "9°", pilar: "Creatividad y Diseño Digital", tema: "Introducción a Tinkercad 3D", herramienta: "Tinkercad", descripcion: "Entorno de diseño tridimensional y manipulación de coordenadas." },
+          { id: 14, grado: "9°", pilar: "Creatividad y Diseño Digital", tema: "Formas básicas", herramienta: "Tinkercad", descripcion: "Agrupación, alineación y operaciones booleanas en modelos 3D." },
+          { id: 15, grado: "9°", pilar: "Creatividad y Diseño Digital", tema: "Diseño de cascos", herramienta: "Tinkercad", descripcion: "Modelado de structures ergonómicas y piezas protectoras." },
+          { id: 16, grado: "9°", pilar: "Creatividad y Diseño Digital", tema: "Detalles técnicos", herramienta: "Tinkercad", descripcion: "Agregado de ventilación y acabados para impresión 3D." },
+          { id: 17, grado: "9°", pilar: "Creatividad y Diseño Digital", tema: "Personalización", herramienta: "Tinkercad", descripcion: "Uso de texturas y materiales virtuales para realismo." },
+          { id: 18, grado: "9°", pilar: "Creatividad y Diseño Digital", tema: "Proyecto casco 3D", herramienta: "Tinkercad", descripcion: "Prototipado técnico de equipo de protección con precisión técnica." },
+          { id: 19, grado: "9°", pilar: "Creatividad y Diseño Digital", tema: "Modelado de objetos", herramienta: "Tinkercad", descripcion: "Ingeniería inversa para recrear objetos reales digitalmente." },
+          { id: 20, grado: "9°", pilar: "Creatividad y Diseño Digital", tema: "Escalado y precisión", herramienta: "Tinkercad", descripcion: "Manejo de reglas y medidas exactas para fabricación." },
+          { id: 21, grado: "9°", pilar: "Creatividad y Diseño Digital", tema: "Ensamblaje", herramienta: "Tinkercad", descripcion: "Interconexión de múltiples piezas modeladas por separado." },
+          { id: 22, grado: "9°", pilar: "Creatividad y Diseño Digital", tema: "Vistas y planos", herramienta: "Tinkercad", descripcion: "Exportación de modelos y análisis de planos técnicos." },
+          { id: 23, grado: "9°", pilar: "Creatividad y Diseño Digital", tema: "Optimización", herramienta: "Tinkercad", descripcion: "Simplificación de mallas para mejora de rendimiento." },
+          { id: 24, grado: "9°", pilar: "Creatividad y Diseño Digital", tema: "Proyecto objeto cotidiano", herramienta: "Tinkercad", descripcion: "Modelo 3D final de un objeto complejo con utilidad práctica." },
+          { id: 25, grado: "9°", pilar: "Herramientas de Productividad", tema: "Introducción a Genially", herramienta: "Genially", descripcion: "Comunicación visual profesional mediante contenidos dinámicos." },
+          { id: 26, grado: "9°", pilar: "Herramientas de Productividad", tema: "Diseño visual", herramienta: "Genially", descripcion: "Narrativa digital y técnicas de storytelling interactivo." },
+          { id: 27, grado: "9°", pilar: "Herramientas de Productividad", tema: "Elementos interactivos", herramienta: "Genially", descripcion: "Integración de audios, videos y enlaces externos fluidos." },
+          { id: 28, grado: "9°", pilar: "Herramientas de Productividad", tema: "Narrativa visual", herramienta: "Genially", descripcion: "Diseño de flujos de información centrados en el usuario." },
+          { id: 29, grado: "9°", pilar: "Herramientas de Productividad", tema: "Aplicación profesional", herramienta: "Genially", descripcion: "Creación de portafolios digitales y CVs interactivos." },
+          { id: 30, grado: "9°", pilar: "Herramientas de Productividad", tema: "Proyecto presentación", herramienta: "Genially", descripcion: "Comunicación compleja mediante narrativa visual interactiva." },
+          { id: 31, grado: "9°", pilar: "Ciudadanía Digital", tema: "Protección de datos", herramienta: "Canva", descripcion: "Seguridad de la información en dispositivos y redes sociales." },
+          { id: 32, grado: "9°", pilar: "Ciudadanía Digital", tema: "Riesgos digitales", herramienta: "Canva", descripcion: "Simulacros de phishing, suplantación y ciberbullying." },
+          { id: 33, grado: "9°", pilar: "Ciudadanía Digital", tema: "Buenas prácticas", herramienta: "Canva", descripcion: "Protocolos de seguridad familiar e institucional en la red." },
+          { id: 34, grado: "9°", pilar: "Ciudadanía Digital", tema: "Redes y ciberseguridad", herramienta: "Cisco Packet Tracer", descripcion: "Configuración de firewalls y seguridad perimetral básica." },
+          { id: 35, grado: "9°", pilar: "Ciudadanía Digital", tema: "Simulación de ataques", herramienta: "Cisco Packet Tracer", descripcion: "Entornos de prueba para prevención de intrusiones en redes." },
+          { id: 36, grado: "9°", pilar: "Ciudadanía Digital", tema: "Proyecto seguridad informática", herramienta: "Cisco Packet Tracer", descripcion: "Arquitectura de red empresarial con protocolos de seguridad robustos." }
+        ];
+
+        // Cambiar entre pestañas
+        function setTab(tab) {
+            state.activeTab = tab;
+            
+            // Actualizar botones de navegación
+            const btnCurriculum = document.getElementById('tab-curriculum');
+            const btnModelo = document.getElementById('tab-modelo');
+            
+            if (tab === 'curriculum') {
+                btnCurriculum.className = "flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-bold transition-all bg-white text-slate-950 shadow-md scale-105";
+                btnModelo.className = "flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white hover:bg-white/10";
+            } else {
+                btnModelo.className = "flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-bold transition-all bg-white text-slate-950 shadow-md scale-105";
+                btnCurriculum.className = "flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white hover:bg-white/10";
+            }
+            
+            render();
+        }
+
+        function setGrado(grado) {
+            state.activeGrado = grado;
+            state.selectedPilar = 'Todos'; // Resetear filtro al cambiar grado
+            render();
+        }
+
+        function handleSearch(val) {
+            state.searchTerm = val.toLowerCase();
+            renderGridOnly();
+        }
+
+        function handlePilar(val) {
+            state.selectedPilar = val;
+            renderGridOnly();
+        }
+
+        // Obtener icono según herramienta
+        function getToolIconHTML(tool) {
+            const t = tool.toLowerCase();
+            if (t.includes('scratch') || t.includes('pseint') || t.includes('studio')) return `<i data-lucide="code" class="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-500 transition-colors"></i>`;
+            if (t.includes('canva') || t.includes('dibujos') || t.includes('genially') || t.includes('word')) return `<i data-lucide="pen-tool" class="w-3.5 h-3.5 text-slate-400 group-hover:text-fuchsia-500 transition-colors"></i>`;
+            if (t.includes('excel') || t.includes('sheets')) return `<i data-lucide="layout" class="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-500 transition-colors"></i>`;
+            if (t.includes('tinkercad') || t.includes('cisco')) return `<i data-lucide="layers" class="w-3.5 h-3.5 text-slate-400 group-hover:text-orange-500 transition-colors"></i>`;
+            return `<i data-lucide="monitor" class="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-500 transition-colors"></i>`;
+        }
+
+        function renderGridOnly() {
+            const gridContainer = document.getElementById('curriculum-grid');
+            if(!gridContainer) return;
+
+            const filteredData = DATA.filter(item => {
+                const matchesGrado = item.grado === state.activeGrado;
+                const matchesSearch = item.tema.toLowerCase().includes(state.searchTerm) || 
+                                      item.herramienta.toLowerCase().includes(state.searchTerm) ||
+                                      item.descripcion.toLowerCase().includes(state.searchTerm);
+                const matchesPilar = state.selectedPilar === 'Todos' || item.pilar === state.selectedPilar;
+                return matchesGrado && matchesSearch && matchesPilar;
+            });
+
+            gridContainer.innerHTML = filteredData.map(item => `
+                <div class="bg-white rounded-[2rem] border border-slate-200 overflow-hidden hover:shadow-2xl transition-all group flex flex-col">
+                    <div class="px-6 py-3 border-b flex items-center justify-between bg-slate-50">
+                        <span class="text-[10px] font-black uppercase tracking-widest text-slate-400">Microaprendizaje ${item.id}</span>
+                        <div class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded text-[9px] font-black uppercase">${item.pilar}</div>
+                    </div>
+                    <div class="p-8 flex-1 flex flex-col">
+                        <h3 class="text-xl font-black text-slate-800 mb-3 group-hover:text-blue-600 transition-colors leading-tight">${item.tema}</h3>
+                        <div class="inline-flex items-center gap-2 mb-6 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 w-fit transition-colors group-hover:border-slate-300">
+                            ${getToolIconHTML(item.herramienta)}
+                            <span class="text-[10px] font-black text-slate-600 uppercase tracking-tight group-hover:text-slate-900 transition-colors">${item.herramienta}</span>
+                        </div>
+                        <p class="text-slate-500 text-sm leading-relaxed mb-8 flex-1">"${item.descripcion}"</p>
+                        <div class="pt-6 border-t border-slate-50 flex justify-between items-center">
+                            <div class="flex items-center gap-1.5 text-[9px] font-black text-green-600 uppercase tracking-widest">
+                                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Producto Observable
+                            </div>
+                            <i data-lucide="arrow-right" class="w-4 h-4 text-slate-300 group-hover:text-blue-600 group-hover:translate-x-1 transition-all"></i>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            lucide.createIcons(); // Recargar iconos en la nueva grid
+        }
+
+        // Renderizado principal
+        function render() {
+            const app = document.getElementById('app-content');
+            
+            if (state.activeTab === 'curriculum') {
+                // Obtener pilares únicos para el grado activo
+                const pilares = ['Todos', ...new Set(DATA.filter(item => item.grado === state.activeGrado).map(item => item.pilar))];
+                const optionsHTML = pilares.map(p => `<option value="${p}" ${state.selectedPilar === p ? 'selected' : ''}>${p}</option>`).join('');
+
+                app.innerHTML = `
+                    <section class="fade-in">
+                        <div class="bg-white rounded-[2.5rem] border border-slate-200 p-8 mb-10 shadow-sm flex flex-col md:flex-row items-center justify-between gap-8">
+                            <div>
+                                <div class="flex items-center gap-2 text-blue-600 font-black text-xs uppercase tracking-widest mb-2">
+                                    <i data-lucide="monitor" class="w-4 h-4"></i> Gestión Curricular Modular
+                                </div>
+                                <h1 class="text-4xl font-black text-slate-900">Grado ${state.activeGrado}</h1>
+                                <p class="text-slate-500 mt-2 max-w-lg">Explora los 36 microaprendizajes diseñados para este nivel.</p>
+                            </div>
+                            <div class="flex gap-4">
+                                ${['7°', '8°', '9°'].map(g => `
+                                    <button onclick="setGrado('${g}')" class="w-16 h-16 rounded-2xl flex flex-col items-center justify-center transition-all ${state.activeGrado === g ? 'bg-slate-900 text-white shadow-xl scale-110' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}">
+                                        <span class="text-lg font-black">${g}</span>
+                                        <span class="text-[8px] font-bold">GRADO</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col md:flex-row gap-4 mb-10">
+                            <div class="relative flex-1">
+                                <i data-lucide="search" class="absolute left-5 top-1/2 -translate-y-1/2 text-slate-300 w-5 h-5"></i>
+                                <input type="text" placeholder="Buscar por tema, herramienta o descripción..." 
+                                    class="w-full pl-14 pr-6 py-5 bg-white border-2 border-slate-100 rounded-3xl outline-none focus:border-blue-500 shadow-sm transition-all text-slate-700 font-medium"
+                                    value="${state.searchTerm}"
+                                    onkeyup="handleSearch(this.value)"
+                                />
+                            </div>
+                            <div class="relative min-w-[280px]">
+                                <i data-lucide="filter" class="absolute left-5 top-1/2 -translate-y-1/2 text-slate-300 w-5 h-5 pointer-events-none"></i>
+                                <select class="w-full pl-14 pr-6 py-5 bg-white border-2 border-slate-100 rounded-3xl outline-none cursor-pointer font-bold text-slate-700 appearance-none shadow-sm"
+                                    onchange="handlePilar(this.value)">
+                                    ${optionsHTML}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="curriculum-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                            <!-- Inyectado por renderGridOnly -->
+                        </div>
+                    </section>
+                `;
+                renderGridOnly();
+            } else {
+                app.innerHTML = `
+                    <section class="fade-in max-w-6xl mx-auto">
+                        <!-- Contexto Educativo -->
+                        <div class="mb-20 max-w-5xl mx-auto mt-4">
+                            <div class="text-center mb-12">
+                                <span class="px-4 py-1.5 bg-blue-100 text-blue-700 rounded-full text-[10px] font-black uppercase tracking-[0.2em]">Punto de Partida</span>
+                                <h2 class="text-4xl font-black text-slate-900 mt-6 tracking-tighter">Contexto de la Transformación Educativa</h2>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
+                                <div class="bg-red-50 p-8 rounded-[2rem] border border-red-100 flex flex-col">
+                                    <div class="flex items-center gap-3 mb-6 text-red-600">
+                                        <i data-lucide="alert-circle" class="w-8 h-8"></i>
+                                        <h3 class="text-2xl font-black tracking-tight">El Problema Tradicional</h3>
+                                    </div>
+                                    <p class="text-red-900/70 mb-8 font-medium leading-relaxed">
+                                        La educación tecnológica tradicional suele organizarse en unidades largas y proyectos extensos, lo que genera varios problemas:
+                                    </p>
+                                    <ul class="space-y-4 flex-1">
+                                        ${["Rigidez curricular", "Dependencia del orden secuencial", "Dificultad para escalar contenidos", "Baja adaptabilidad a cambios tecnológicos", "Evaluaciones poco frecuentes"].map(prob => `
+                                            <li class="flex items-center gap-4 text-red-900 font-bold text-sm bg-white/50 p-3 rounded-xl">
+                                                <i data-lucide="x-circle" class="w-5 h-5 text-red-500 flex-shrink-0"></i> ${prob}
+                                            </li>
+                                        `).join('')}
+                                    </ul>
+                                </div>
+                                <div class="bg-gradient-to-br from-blue-600 to-blue-800 p-8 md:p-10 rounded-[2rem] shadow-xl text-white flex flex-col justify-center relative overflow-hidden">
+                                    <div class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -mr-20 -mt-20"></div>
+                                    <div class="relative z-10">
+                                        <div class="flex items-center gap-3 mb-6 text-blue-200">
+                                            <i data-lucide="lightbulb" class="w-8 h-8"></i>
+                                            <h3 class="text-lg font-black uppercase tracking-widest">La Solución Propuesta</h3>
+                                        </div>
+                                        <h4 class="text-3xl md:text-4xl font-black mb-6 leading-tight">Modelo STEAM basado en microaprendizajes modulares.</h4>
+                                        <p class="text-blue-100 text-lg leading-relaxed font-medium">Este enfoque permite que los estudiantes desarrollen competencias tecnológicas progresivas mediante experiencias breves, prácticas y acumulativas.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-center mb-16 pt-12 border-t border-slate-200 max-w-4xl mx-auto">
+                            <span class="px-4 py-1.5 bg-blue-100 text-blue-700 rounded-full text-[10px] font-black uppercase tracking-[0.2em]">El Nuevo Enfoque</span>
+                            <h2 class="text-5xl font-black text-slate-900 mt-6 tracking-tighter">Microaprendizajes STEAM</h2>
+                        </div>
+
+                        <!-- Integración STEAM Real -->
+                        <div class="mb-20 max-w-4xl mx-auto">
+                            <h3 class="text-2xl font-black mb-8 text-center text-slate-800">Integración STEAM Real</h3>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                                <div class="bg-white p-8 rounded-[2rem] border border-slate-200 shadow-sm text-center flex flex-col items-center group hover:border-blue-500 transition-all">
+                                    <div class="bg-blue-500 w-12 h-12 rounded-2xl flex items-center justify-center text-white mb-4 shadow-lg group-hover:scale-110 transition-transform"><i data-lucide="pen-tool"></i></div>
+                                    <span class="font-black text-slate-800 uppercase tracking-widest text-xs">Diseñar</span>
+                                </div>
+                                <div class="bg-white p-8 rounded-[2rem] border border-slate-200 shadow-sm text-center flex flex-col items-center group hover:border-blue-500 transition-all">
+                                    <div class="bg-green-500 w-12 h-12 rounded-2xl flex items-center justify-center text-white mb-4 shadow-lg group-hover:scale-110 transition-transform"><i data-lucide="activity"></i></div>
+                                    <span class="font-black text-slate-800 uppercase tracking-widest text-xs">Crear</span>
+                                </div>
+                                <div class="bg-white p-8 rounded-[2rem] border border-slate-200 shadow-sm text-center flex flex-col items-center group hover:border-blue-500 transition-all">
+                                    <div class="bg-purple-500 w-12 h-12 rounded-2xl flex items-center justify-center text-white mb-4 shadow-lg group-hover:scale-110 transition-transform"><i data-lucide="search-code"></i></div>
+                                    <span class="font-black text-slate-800 uppercase tracking-widest text-xs">Analizar</span>
+                                </div>
+                                <div class="bg-white p-8 rounded-[2rem] border border-slate-200 shadow-sm text-center flex flex-col items-center group hover:border-blue-500 transition-all">
+                                    <div class="bg-orange-500 w-12 h-12 rounded-2xl flex items-center justify-center text-white mb-4 shadow-lg group-hover:scale-110 transition-transform"><i data-lucide="microscope"></i></div>
+                                    <span class="font-black text-slate-800 uppercase tracking-widest text-xs">Investigar</span>
+                                </div>
+                            </div>
+                            <p class="text-center mt-8 text-slate-500 font-medium italic">"Los estudiantes no solo programan, también diseñan, crean, analizan e investigan."</p>
+                        </div>
+
+                        <!-- Competencias -->
+                        <div class="mb-24">
+                            <div class="flex flex-col items-center mb-12">
+                                <i data-lucide="lightbulb" class="w-10 h-10 text-blue-600 mb-4"></i>
+                                <h3 class="text-3xl font-black text-center text-slate-800 tracking-tight">Competencias Desarrolladas por Pilar</h3>
+                                <p class="text-slate-500 mt-3 text-center max-w-2xl">Mapeo directo de las habilidades blandas y técnicas desarrolladas en cada área del currículo.</p>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                <div class="rounded-[2rem] border p-8 flex flex-col shadow-sm hover:shadow-lg transition-shadow bg-blue-50 text-blue-700 border-blue-200">
+                                    <div class="flex items-center gap-4 mb-6"><div class="bg-white p-3 rounded-2xl shadow-sm"><i data-lucide="cpu" class="w-6 h-6"></i></div><h4 class="font-black text-lg leading-tight">Pensamiento Computacional</h4></div>
+                                    <ul class="space-y-4 flex-1">
+                                        <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-4 h-4 mt-0.5 opacity-70"></i><span class="font-medium text-sm leading-snug opacity-90">Resolución estructurada de problemas</span></li>
+                                        <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-4 h-4 mt-0.5 opacity-70"></i><span class="font-medium text-sm leading-snug opacity-90">Abstracción y modelado de sistemas</span></li>
+                                        <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-4 h-4 mt-0.5 opacity-70"></i><span class="font-medium text-sm leading-snug opacity-90">Diseño de algoritmos y secuencias lógicas</span></li>
+                                    </ul>
+                                </div>
+                                <div class="rounded-[2rem] border p-8 flex flex-col shadow-sm hover:shadow-lg transition-shadow bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200">
+                                    <div class="flex items-center gap-4 mb-6"><div class="bg-white p-3 rounded-2xl shadow-sm"><i data-lucide="palette" class="w-6 h-6"></i></div><h4 class="font-black text-lg leading-tight">Creatividad y Diseño Digital</h4></div>
+                                    <ul class="space-y-4 flex-1">
+                                        <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-4 h-4 mt-0.5 opacity-70"></i><span class="font-medium text-sm leading-snug opacity-90">Prototipado rápido y modelado 3D</span></li>
+                                        <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-4 h-4 mt-0.5 opacity-70"></i><span class="font-medium text-sm leading-snug opacity-90">Comunicación visual efectiva</span></li>
+                                        <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-4 h-4 mt-0.5 opacity-70"></i><span class="font-medium text-sm leading-snug opacity-90">Pensamiento de diseño (Design Thinking)</span></li>
+                                    </ul>
+                                </div>
+                                <div class="rounded-[2rem] border p-8 flex flex-col shadow-sm hover:shadow-lg transition-shadow bg-emerald-50 text-emerald-700 border-emerald-200">
+                                    <div class="flex items-center gap-4 mb-6"><div class="bg-white p-3 rounded-2xl shadow-sm"><i data-lucide="layout" class="w-6 h-6"></i></div><h4 class="font-black text-lg leading-tight">Herramientas de Productividad</h4></div>
+                                    <ul class="space-y-4 flex-1">
+                                        <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-4 h-4 mt-0.5 opacity-70"></i><span class="font-medium text-sm leading-snug opacity-90">Gestión y análisis de datos</span></li>
+                                        <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-4 h-4 mt-0.5 opacity-70"></i><span class="font-medium text-sm leading-snug opacity-90">Trabajo colaborativo en la nube</span></li>
+                                        <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-4 h-4 mt-0.5 opacity-70"></i><span class="font-medium text-sm leading-snug opacity-90">Presentación dinámica de información</span></li>
+                                    </ul>
+                                </div>
+                                <div class="rounded-[2rem] border p-8 flex flex-col shadow-sm hover:shadow-lg transition-shadow bg-orange-50 text-orange-700 border-orange-200">
+                                    <div class="flex items-center gap-4 mb-6"><div class="bg-white p-3 rounded-2xl shadow-sm"><i data-lucide="shield" class="w-6 h-6"></i></div><h4 class="font-black text-lg leading-tight">Ciudadanía Digital</h4></div>
+                                    <ul class="space-y-4 flex-1">
+                                        <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-4 h-4 mt-0.5 opacity-70"></i><span class="font-medium text-sm leading-snug opacity-90">Pensamiento crítico en la red</span></li>
+                                        <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-4 h-4 mt-0.5 opacity-70"></i><span class="font-medium text-sm leading-snug opacity-90">Ciberseguridad y prevención de riesgos</span></li>
+                                        <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-4 h-4 mt-0.5 opacity-70"></i><span class="font-medium text-sm leading-snug opacity-90">Ética, identidad y responsabilidad digital</span></li>
+                                    </ul>
+                                </div>
+                                <div class="rounded-[2rem] border p-8 flex flex-col shadow-sm hover:shadow-lg transition-shadow bg-indigo-50 text-indigo-700 border-indigo-200">
+                                    <div class="flex items-center gap-4 mb-6"><div class="bg-white p-3 rounded-2xl shadow-sm"><i data-lucide="code" class="w-6 h-6"></i></div><h4 class="font-black text-lg leading-tight">Programación</h4></div>
+                                    <ul class="space-y-4 flex-1">
+                                        <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-4 h-4 mt-0.5 opacity-70"></i><span class="font-medium text-sm leading-snug opacity-90">Pensamiento lógico-matemático</span></li>
+                                        <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-4 h-4 mt-0.5 opacity-70"></i><span class="font-medium text-sm leading-snug opacity-90">Codificación y depuración de errores</span></li>
+                                        <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-4 h-4 mt-0.5 opacity-70"></i><span class="font-medium text-sm leading-snug opacity-90">Creación de software interactivo</span></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Estándares de Diseño -->
+                        <div class="mb-24">
+                            <div class="flex flex-col items-center mb-12">
+                                <div class="bg-blue-100 p-3 rounded-2xl mb-4"><i data-lucide="target" class="w-8 h-8 text-blue-600"></i></div>
+                                <h3 class="text-3xl font-black text-center text-slate-800 tracking-tight">Estándar de Diseño de Microaprendizajes STEAM</h3>
+                                <p class="text-slate-500 mt-3 text-center max-w-3xl">Cada microaprendizaje debe cumplir una serie de criterios pedagógicos, estructurales y técnicos para garantizar consistencia en el programa.</p>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                <div class="bg-white border border-slate-200 rounded-[2rem] p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col">
+                                    <div class="flex items-center gap-3 mb-4"><div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-black text-slate-700">1</div><h4 class="font-bold text-slate-800">Objetivo Claro</h4></div>
+                                    <p class="text-xs text-slate-500 mb-4 flex-1">Específico, medible, observable y alcanzable en una sesión.</p>
+                                    <div class="bg-red-50 text-red-700 p-2 rounded-lg text-xs mb-2 border border-red-100 font-medium">❌ Malo: "Aprender Scratch"</div>
+                                    <div class="bg-green-50 text-green-700 p-2 rounded-lg text-xs border border-green-100 font-medium">✅ Correcto: "Programar movimientos"</div>
+                                </div>
+                                <div class="bg-white border border-slate-200 rounded-[2rem] p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col">
+                                    <div class="flex items-center gap-3 mb-4"><div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-black text-slate-700">2</div><h4 class="font-bold text-slate-800">Microcompetencia</h4></div>
+                                    <p class="text-xs text-slate-500 mb-4 flex-1">Construye una habilidad pequeña pero acumulativa.</p>
+                                    <div class="flex flex-wrap items-center gap-2 text-[10px] text-slate-600 font-bold uppercase">
+                                        <span class="bg-slate-100 px-2 py-1.5 rounded">Bloques</span> +
+                                        <span class="bg-slate-100 px-2 py-1.5 rounded">Eventos</span> =
+                                        <span class="bg-blue-100 text-blue-700 px-2 py-1.5 rounded">Videojuego</span>
+                                    </div>
+                                </div>
+                                <div class="bg-white border border-slate-200 rounded-[2rem] p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col">
+                                    <div class="flex items-center gap-3 mb-4"><div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-black text-slate-700">3</div><h4 class="font-bold text-slate-800">1 Sola Clase</h4></div>
+                                    <p class="text-xs text-slate-500 mb-3 flex-1">Duración ideal: 40–60 min.</p>
+                                    <ul class="text-xs space-y-2 text-slate-600 font-medium bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                        <li class="flex justify-between border-b border-slate-200 pb-1"><span>Explicación</span> <b class="text-slate-800">10 min</b></li>
+                                        <li class="flex justify-between border-b border-slate-200 pb-1"><span>Práctica</span> <b class="text-blue-600">25 min</b></li>
+                                        <li class="flex justify-between"><span>Cierre</span> <b class="text-slate-800">5 min</b></li>
+                                    </ul>
+                                </div>
+                                <div class="bg-white border border-slate-200 rounded-[2rem] p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col">
+                                    <div class="flex items-center gap-3 mb-4"><div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-black text-slate-700">4</div><h4 class="font-bold text-slate-800">Producto Observable</h4></div>
+                                    <p class="text-xs text-slate-500 mb-4 flex-1">Generar algo visible para mejorar la motivación.</p>
+                                    <div class="flex flex-wrap gap-2 text-[10px] font-bold uppercase text-slate-500">
+                                        <span class="bg-slate-50 border border-slate-100 px-2 py-1 rounded-md">Algoritmo</span>
+                                        <span class="bg-slate-50 border border-slate-100 px-2 py-1 rounded-md">Página Web</span>
+                                    </div>
+                                </div>
+                                <div class="bg-white border border-slate-200 rounded-[2rem] p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col">
+                                    <div class="flex items-center gap-3 mb-4"><div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-black text-slate-700">5</div><h4 class="font-bold text-slate-800">Modularidad</h4></div>
+                                    <p class="text-xs text-slate-500 mb-3 flex-1">Permite flexibilidad y adaptación curricular.</p>
+                                    <ul class="text-xs space-y-1.5 text-slate-600 font-medium">
+                                        <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-green-500"></i> Independiente</li>
+                                        <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-green-500"></i> Reorganizable</li>
+                                    </ul>
+                                </div>
+                                <div class="bg-white border border-slate-200 rounded-[2rem] p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col">
+                                    <div class="flex items-center gap-3 mb-4"><div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-black text-slate-700">6</div><h4 class="font-bold text-slate-800">Práctica Activa</h4></div>
+                                    <p class="text-xs text-slate-500 mb-4 flex-1">Principio de <i>Learning by Doing</i>.</p>
+                                    <div class="flex flex-wrap gap-2 text-[10px] font-bold uppercase text-blue-600">
+                                        <span class="bg-blue-50 px-2 py-1 rounded-md">Programar</span>
+                                        <span class="bg-blue-50 px-2 py-1 rounded-md">Diseñar</span>
+                                    </div>
+                                </div>
+                                <div class="bg-white border border-slate-200 rounded-[2rem] p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col">
+                                    <div class="flex items-center gap-3 mb-4"><div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-black text-slate-700">7</div><h4 class="font-bold text-slate-800">Herramienta Concreta</h4></div>
+                                    <p class="text-xs text-slate-500 mb-4 flex-1">Cada sesión usa una herramienta principal.</p>
+                                    <div class="flex flex-wrap gap-2 text-[10px] font-bold uppercase text-slate-600">
+                                        <span class="bg-slate-100 px-2 py-1 rounded-md">Scratch</span>
+                                        <span class="bg-slate-100 px-2 py-1 rounded-md">Tinkercad</span>
+                                    </div>
+                                </div>
+                                <div class="bg-white border border-slate-200 rounded-[2rem] p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col">
+                                    <div class="flex items-center gap-3 mb-4"><div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-black text-slate-700">8</div><h4 class="font-bold text-slate-800">Proyecto Mayor</h4></div>
+                                    <p class="text-xs text-slate-500 mb-4 flex-1">Deben aportar a un proyecto integrador.</p>
+                                    <div class="bg-slate-50 border border-slate-100 p-2.5 rounded-xl text-xs flex items-center justify-center gap-2 font-bold text-slate-700">
+                                        <i data-lucide="layers" class="w-4 h-4 text-blue-500"></i> Micro ➔ Proyecto Final
+                                    </div>
+                                </div>
+                                <div class="bg-white border border-slate-200 rounded-[2rem] p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col">
+                                    <div class="flex items-center gap-3 mb-4"><div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-black text-slate-700">9</div><h4 class="font-bold text-slate-800">Microevaluación</h4></div>
+                                    <p class="text-xs text-slate-500 mb-3 flex-1">Evaluación rápida basada en evidencia.</p>
+                                    <ul class="text-xs space-y-1.5 text-slate-600 font-medium">
+                                        <li>• Autoevaluación</li>
+                                        <li>• Evaluación docente</li>
+                                    </ul>
+                                </div>
+                                <div class="bg-white border border-slate-200 rounded-[2rem] p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col">
+                                    <div class="flex items-center gap-3 mb-4"><div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-black text-slate-700">10</div><h4 class="font-bold text-slate-800">Reflexión / Cierre</h4></div>
+                                    <p class="text-xs text-slate-500 mb-3 flex-1">Fortalece el aprendizaje significativo.</p>
+                                    <div class="bg-blue-50 text-blue-800 p-3 rounded-xl text-[11px] italic font-medium">
+                                        "¿Qué aprendí? ¿Dónde lo uso?"
+                                    </div>
+                                </div>
+                                <div class="bg-white border border-slate-200 rounded-[2rem] p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col">
+                                    <div class="flex items-center gap-3 mb-4"><div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-black text-slate-700">11</div><h4 class="font-bold text-slate-800">Alineación Curricular</h4></div>
+                                    <p class="text-xs text-slate-500 mb-4 flex-1">Vinculado a uno de los 4 pilares.</p>
+                                    <div class="grid grid-cols-2 gap-1.5 text-[9px] font-bold uppercase">
+                                        <span class="bg-blue-50 text-blue-600 p-1.5 rounded-lg text-center truncate">Pensamiento</span>
+                                        <span class="bg-fuchsia-50 text-fuchsia-600 p-1.5 rounded-lg text-center truncate">Diseño</span>
+                                    </div>
+                                </div>
+                                <div class="bg-white border border-slate-200 rounded-[2rem] p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col">
+                                    <div class="flex items-center gap-3 mb-4"><div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-black text-slate-700">12</div><h4 class="font-bold text-slate-800">Replicable</h4></div>
+                                    <p class="text-xs text-slate-500 mb-3 flex-1">Fácil de enseñar por cualquier docente.</p>
+                                    <div class="flex flex-wrap gap-3 text-xs font-medium text-slate-600">
+                                        <span class="flex items-center gap-1"><i data-lucide="check-circle-2" class="w-4 h-4 text-green-500"></i> Instrucciones</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- NUEVA SECCIÓN: Arquitectura de Recursos Estudiante vs Docente -->
+                        <div class="mb-24">
+                            <div class="flex flex-col items-center mb-12">
+                                <div class="bg-indigo-100 p-3 rounded-2xl mb-4"><i data-lucide="book-open" class="w-8 h-8 text-indigo-600"></i></div>
+                                <h3 class="text-3xl font-black text-center text-slate-800 tracking-tight">Arquitectura de Recursos por Microaprendizaje</h3>
+                                <p class="text-slate-500 mt-3 text-center max-w-3xl">Para garantizar la escalabilidad y calidad, cada microaprendizaje incluye dos tipos de materiales con funciones distintas, evitando la redundancia y enfocando los esfuerzos correctamente.</p>
+                            </div>
+
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                                <!-- Columna: Recursos del Estudiante -->
+                                <div class="bg-white border border-slate-200 rounded-[2.5rem] overflow-hidden shadow-sm flex flex-col">
+                                    <div class="bg-blue-50 p-8 border-b border-blue-100">
+                                        <div class="flex items-center gap-4 mb-4">
+                                            <div class="bg-blue-600 text-white p-3 rounded-2xl shadow-md"><i data-lucide="user" class="w-6 h-6"></i></div>
+                                            <h4 class="text-2xl font-black text-slate-800">Recursos del Estudiante</h4>
+                                        </div>
+                                        <p class="text-blue-800/80 font-medium text-sm">Materiales directos para aprender y realizar la actividad. Deben ser <b>claros, visuales, breves y orientados a la acción.</b></p>
+                                    </div>
+                                    <div class="p-8 flex-1">
+                                        <div class="space-y-6">
+                                            <div>
+                                                <h5 class="font-bold text-slate-800 flex items-center gap-2 mb-1"><span class="text-blue-500 text-sm">1.</span> Introducción breve</h5>
+                                                <p class="text-xs text-slate-500 mb-2">Explica el reto o problema a resolver hoy.</p>
+                                                <div class="bg-slate-50 border border-slate-100 p-3 rounded-xl text-xs italic text-slate-600">"Hoy aprenderás a mover un personaje en Scratch usando el teclado."</div>
+                                            </div>
+                                            <div>
+                                                <h5 class="font-bold text-slate-800 flex items-center gap-2 mb-1"><span class="text-blue-500 text-sm">2.</span> Concepto clave</h5>
+                                                <p class="text-xs text-slate-500 mb-2">Una explicación simple del concepto principal.</p>
+                                                <div class="bg-slate-50 border border-slate-100 p-3 rounded-xl text-xs italic text-slate-600">"Un evento es una acción que ocurre cuando sucede algo, como presionar una tecla."</div>
+                                            </div>
+                                            <div>
+                                                <h5 class="font-bold text-slate-800 flex items-center gap-2 mb-1"><span class="text-blue-500 text-sm">3.</span> Instrucciones de la actividad</h5>
+                                                <p class="text-xs text-slate-500 mb-2">Pasos directos para realizar la práctica.</p>
+                                                <ul class="text-xs font-bold text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-100 space-y-1">
+                                                    <li>• Abre Scratch y agrega un personaje</li>
+                                                    <li>• Inserta el bloque "al presionar tecla"</li>
+                                                    <li>• Agrega el bloque "mover 10 pasos"</li>
+                                                </ul>
+                                            </div>
+                                            <div>
+                                                <h5 class="font-bold text-slate-800 flex items-center gap-2 mb-1"><span class="text-blue-500 text-sm">4.</span> Reto o desafío</h5>
+                                                <p class="text-xs text-slate-500 mb-2">Algo que el estudiante debe lograr por su cuenta.</p>
+                                                <div class="bg-orange-50 text-orange-800 border border-orange-100 p-3 rounded-xl text-xs font-medium">
+                                                    🎯 Haz que el personaje se mueva en 4 direcciones usando las flechas.
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <h5 class="font-bold text-slate-800 flex items-center gap-2 mb-1"><span class="text-blue-500 text-sm">5.</span> Evidencia de aprendizaje</h5>
+                                                <p class="text-xs text-slate-500 mb-2">Qué debe entregar o mostrar.</p>
+                                                <div class="flex items-center gap-2 text-xs font-bold text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-100"><i data-lucide="check-circle-2" class="w-4 h-4 text-green-500"></i> Mostrar el programa funcionando</div>
+                                            </div>
+                                            <div>
+                                                <h5 class="font-bold text-slate-800 flex items-center gap-2 mb-1"><span class="text-blue-500 text-sm">6.</span> Reflexión</h5>
+                                                <p class="text-xs text-slate-500 mb-2">Preguntas rápidas para asentar el conocimiento.</p>
+                                                <div class="bg-slate-50 border border-slate-100 p-3 rounded-xl text-xs italic text-slate-600">"¿Qué parte del programa fue más difícil?"</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Columna: Recursos del Docente -->
+                                <div class="bg-white border border-slate-200 rounded-[2.5rem] overflow-hidden shadow-sm flex flex-col">
+                                    <div class="bg-purple-50 p-8 border-b border-purple-100">
+                                        <div class="flex items-center gap-4 mb-4">
+                                            <div class="bg-purple-600 text-white p-3 rounded-2xl shadow-md"><i data-lucide="graduation-cap" class="w-6 h-6"></i></div>
+                                            <h4 class="text-2xl font-black text-slate-800">Recursos del Docente</h4>
+                                        </div>
+                                        <p class="text-purple-800/80 font-medium text-sm">Guía pedagógica para enseñar el microaprendizaje. Es más completa para <b>garantizar calidad educativa unificada.</b></p>
+                                    </div>
+                                    <div class="p-8 flex-1">
+                                        <div class="space-y-6">
+                                            <div class="flex gap-4">
+                                                <div class="flex-1">
+                                                    <h5 class="font-bold text-slate-800 flex items-center gap-2 mb-1"><span class="text-purple-500 text-sm">1.</span> Objetivo</h5>
+                                                    <p class="text-[11px] text-slate-500">Define qué debe lograr el alumno.</p>
+                                                </div>
+                                                <div class="flex-1">
+                                                    <h5 class="font-bold text-slate-800 flex items-center gap-2 mb-1"><span class="text-purple-500 text-sm">2.</span> Competencia</h5>
+                                                    <p class="text-[11px] text-slate-500">Relación directa con el currículo.</p>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <h5 class="font-bold text-slate-800 flex items-center gap-2 mb-1"><span class="text-purple-500 text-sm">3.</span> Concepto clave (Docente)</h5>
+                                                <p class="text-xs text-slate-500 mb-2">Explicación pedagógica profunda del contenido a impartir.</p>
+                                            </div>
+                                            <div>
+                                                <h5 class="font-bold text-slate-800 flex items-center gap-2 mb-1"><span class="text-purple-500 text-sm">4.</span> Secuencia didáctica</h5>
+                                                <p class="text-xs text-slate-500 mb-2">Distribución recomendada del tiempo de clase:</p>
+                                                <table class="w-full text-xs text-left text-slate-600 bg-slate-50 rounded-xl overflow-hidden border border-slate-100">
+                                                    <tr class="border-b border-slate-100"><td class="py-1.5 px-3">Activación</td><td class="font-bold px-3 text-right">5 min</td></tr>
+                                                    <tr class="border-b border-slate-100"><td class="py-1.5 px-3">Explicación</td><td class="font-bold px-3 text-right">10 min</td></tr>
+                                                    <tr class="border-b border-slate-100"><td class="py-1.5 px-3 text-purple-700 font-bold">Práctica</td><td class="font-bold px-3 text-right text-purple-700">25 min</td></tr>
+                                                    <tr><td class="py-1.5 px-3">Cierre</td><td class="font-bold px-3 text-right">5 min</td></tr>
+                                                </table>
+                                            </div>
+                                            <div>
+                                                <h5 class="font-bold text-slate-800 flex items-center gap-2 mb-1"><span class="text-purple-500 text-sm">5.</span> Solución o ejemplo</h5>
+                                                <p class="text-xs text-slate-500 mb-2">Muestra cómo debería quedar el resultado final esperado.</p>
+                                            </div>
+                                            <div>
+                                                <h5 class="font-bold text-slate-800 flex items-center gap-2 mb-1"><span class="text-purple-500 text-sm">6.</span> Errores comunes & <span class="text-purple-500 text-sm">7.</span> Apoyo</h5>
+                                                <p class="text-xs text-slate-500 mb-2">Qué hacer si un estudiante se bloquea o equivoca.</p>
+                                                <div class="bg-red-50 border border-red-100 p-3 rounded-xl text-xs font-medium text-red-800">
+                                                    ⚠️ Ej: El estudiante no conecta correctamente los bloques o se olvida de usar eventos de inicio.
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <h5 class="font-bold text-slate-800 flex items-center gap-2 mb-1"><span class="text-purple-500 text-sm">8.</span> Criterios de evaluación</h5>
+                                                <p class="text-xs text-slate-500 mb-2">Checklist simple y rápido de calificación.</p>
+                                                <table class="w-full text-xs text-left font-bold text-slate-700 bg-slate-50 rounded-xl overflow-hidden border border-slate-100">
+                                                    <tr class="border-b border-slate-100"><td class="py-2 px-3">El personaje se mueve correctamente</td><td class="text-green-500 text-right px-3">✔</td></tr>
+                                                    <tr><td class="py-2 px-3">Utiliza eventos en la lógica</td><td class="text-green-500 text-right px-3">✔</td></tr>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tabla Comparativa -->
+                        <div class="bg-white rounded-[3rem] border border-slate-200 overflow-hidden shadow-sm mb-20 max-w-4xl mx-auto">
+                            <div class="bg-slate-900 px-8 py-6 text-white text-center font-black uppercase tracking-[0.2em] text-sm">
+                                Cambios frente al modelo tradicional
+                            </div>
+                            <div class="p-0">
+                                <div class="grid grid-cols-2 bg-slate-50 border-b border-slate-100 px-8 py-4 font-black text-[10px] text-slate-400 uppercase tracking-widest">
+                                    <span>Modelo Tradicional</span>
+                                    <span>Nuevo Modelo</span>
+                                </div>
+                                <div class="grid grid-cols-2 px-8 py-6 border-b border-slate-100 hover:bg-slate-50 transition-colors">
+                                    <span class="text-slate-500 font-medium">Clases teóricas largas</span><span class="text-blue-600 font-black flex items-center gap-3"><i data-lucide="arrow-right" class="w-4 h-4"></i> Microaprendizajes activos</span>
+                                </div>
+                                <div class="grid grid-cols-2 px-8 py-6 border-b border-slate-100 hover:bg-slate-50 transition-colors">
+                                    <span class="text-slate-500 font-medium">Unidades rígidas</span><span class="text-blue-600 font-black flex items-center gap-3"><i data-lucide="arrow-right" class="w-4 h-4"></i> Contenidos modulares</span>
+                                </div>
+                                <div class="grid grid-cols-2 px-8 py-6 border-b border-slate-100 hover:bg-slate-50 transition-colors">
+                                    <span class="text-slate-500 font-medium">Dependencia del orden</span><span class="text-blue-600 font-black flex items-center gap-3"><i data-lucide="arrow-right" class="w-4 h-4"></i> Aprendizaje flexible</span>
+                                </div>
+                                <div class="grid grid-cols-2 px-8 py-6 border-b border-slate-100 hover:bg-slate-50 transition-colors">
+                                    <span class="text-slate-500 font-medium">Proyectos aislados</span><span class="text-blue-600 font-black flex items-center gap-3"><i data-lucide="arrow-right" class="w-4 h-4"></i> Proyectos integradores</span>
+                                </div>
+                                <div class="grid grid-cols-2 px-8 py-6 hover:bg-slate-50 transition-colors">
+                                    <span class="text-slate-500 font-medium">Evaluación ocasional</span><span class="text-blue-600 font-black flex items-center gap-3"><i data-lucide="arrow-right" class="w-4 h-4"></i> Evaluación continua</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Beneficios -->
+                        <div class="mb-24 max-w-5xl mx-auto">
+                            <div class="flex flex-col items-center mb-12">
+                                <i data-lucide="award" class="w-10 h-10 text-green-600 mb-4"></i>
+                                <h3 class="text-3xl font-black text-center text-slate-800 tracking-tight">Beneficios Pedagógicos del Modelo</h3>
+                                <p class="text-slate-500 mt-3 text-center max-w-2xl">El impacto directo de implementar microaprendizajes STEAM en el aula.</p>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                <div class="bg-white p-8 rounded-[2rem] border border-slate-200 shadow-sm flex gap-6 group hover:shadow-md transition-all">
+                                    <div class="w-12 h-12 bg-green-50 text-green-600 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><i data-lucide="check-circle-2" class="w-6 h-6"></i></div>
+                                    <div><h4 class="font-black text-slate-900 mb-2">Mayor retención</h4><p class="text-slate-500 text-sm leading-relaxed">Los microcontenidos mejoran la memoria y comprensión.</p></div>
+                                </div>
+                                <div class="bg-white p-8 rounded-[2rem] border border-slate-200 shadow-sm flex gap-6 group hover:shadow-md transition-all">
+                                    <div class="w-12 h-12 bg-green-50 text-green-600 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><i data-lucide="check-circle-2" class="w-6 h-6"></i></div>
+                                    <div><h4 class="font-black text-slate-900 mb-2">Mayor motivación</h4><p class="text-slate-500 text-sm leading-relaxed">Cada clase produce un resultado visible.</p></div>
+                                </div>
+                                <div class="bg-white p-8 rounded-[2rem] border border-slate-200 shadow-sm flex gap-6 group hover:shadow-md transition-all">
+                                    <div class="w-12 h-12 bg-green-50 text-green-600 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><i data-lucide="check-circle-2" class="w-6 h-6"></i></div>
+                                    <div><h4 class="font-black text-slate-900 mb-2">Aprendizaje progresivo</h4><p class="text-slate-500 text-sm leading-relaxed">Las competencias se construyen paso a paso.</p></div>
+                                </div>
+                                <div class="bg-white p-8 rounded-[2rem] border border-slate-200 shadow-sm flex gap-6 group hover:shadow-md transition-all">
+                                    <div class="w-12 h-12 bg-green-50 text-green-600 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><i data-lucide="check-circle-2" class="w-6 h-6"></i></div>
+                                    <div><h4 class="font-black text-slate-900 mb-2">Mayor autonomía docente</h4><p class="text-slate-500 text-sm leading-relaxed">Los profesores pueden adaptar el orden de microaprendizajes.</p></div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                `;
+            }
+            
+            // Renderizar los iconos de Lucide (vital para HTML nativo)
+            lucide.createIcons();
+        }
+
+        // Cargar por primera vez
+        document.addEventListener("DOMContentLoaded", () => {
+            render();
+        });
+    </script>
+</body>
+</html>
